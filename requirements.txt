@@ -1,0 +1,9 @@
+# Core data analysis and regression libraries
+numpy
+pandas
+scikit-learn
+
+# Plotting and notebook environment
+matplotlib
+seaborn
+jupyter
