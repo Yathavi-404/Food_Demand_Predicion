@@ -93,5 +93,34 @@ On macOS or Linux, activate it with `source .venv/bin/activate`.
 
 ## Project status
 
-The repository is at the setup stage. The folder structure and dependencies
-are in place; data exploration and model development are the next steps.
+### 1. Data understanding — completed
+
+- Loaded and explored the datasets.
+- Analyzed weekly food demand.
+- Explored cuisine and food category distributions.
+- Analyzed fulfilment centre demand.
+- Examined numerical correlations using a heatmap.
+
+### 2. Data cleaning — completed
+
+- Checked missing values and duplicate records.
+- Investigated invalid and unusual values.
+- Analyzed outliers using box plots.
+- Merged the three datasets using `meal_id` and `center_id`.
+- Validated the merged dataset.
+- Saved the cleaned dataset as `data/processed/cleaned_train.csv`.
+
+**Final dataset:**
+
+- Rows: 456,548
+- Columns: 15
+- Missing values: 0
+- Duplicate rows: 0
+
+### 3. Exploratory data analysis — upcoming
+
+### 4. Feature engineering — upcoming
+
+### 5. Model building — upcoming
+
+### 6. Model evaluation — upcoming
