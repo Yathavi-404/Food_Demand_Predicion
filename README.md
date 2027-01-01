@@ -206,6 +206,20 @@ The difference between training and testing performance indicates signs of
 overfitting. However, the model maintains strong predictive performance on
 unseen testing data.
 
+On the test dataset, the Random Forest Regressor achieved an MAE of 67.80, an
+MSE of 20,398.09, and an R² score of 0.8663. Actual and predicted orders show a
+strong relationship, and most predictions are relatively close to the observed
+values. Errors become more variable at higher demand levels, with some unusually
+high-demand observations producing larger errors.
+
+Residual analysis was used to inspect prediction errors and possible
+heteroscedasticity. This included an actual-versus-predicted scatter plot,
+residual calculations, and a residual distribution histogram.
+
+The trained model is saved at `models/random_forest_model.pkl` using Joblib. It
+was loaded and tested successfully, confirming that it can generate predictions
+without retraining.
+
 ### Data Leakage Investigation
 
 A data leakage investigation was conducted before proceeding with additional
