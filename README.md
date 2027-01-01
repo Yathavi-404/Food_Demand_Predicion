@@ -117,10 +117,93 @@ On macOS or Linux, activate it with `source .venv/bin/activate`.
 - Missing values: 0
 - Duplicate rows: 0
 
-### 3. Exploratory data analysis — upcoming
+### 3. Exploratory data analysis — completed
 
-### 4. Feature engineering — upcoming
+- Completed exploratory data analysis in `03_exploratory_data_analysis.ipynb`.
 
-### 5. Model building — upcoming
+### 4. Feature engineering — completed
+
+- Completed feature engineering in `03_exploratory_data_analysis.ipynb`.
+- Saved the model input features as `X_train.csv` and the target as `y_train.csv`.
+- `X_train.csv` contains 456,548 rows and 31 features.
+- `y_train.csv` contains 456,548 target values for `num_orders`.
+
+### 5. Model building — in progress
+
+- Created `05_model_training.ipynb`.
+- Implemented and evaluated four regression models using an 80:20 train-test split
+  with `random_state=42`.
+- Compared the models using Mean Absolute Error (MAE), Mean Squared Error (MSE),
+  and R² score.
+- Investigated the workflow for possible data leakage.
+
+## Machine Learning Model Development
+
+The project currently includes the implementation and evaluation of four
+regression models to predict food demand (`num_orders`).
+
+### Completed Models
+
+| Model | MAE | MSE | R² Score |
+| --- | ---: | ---: | ---: |
+| Dummy Regressor (Baseline) | 226.95 | 152,533.90 | ~0.0000 |
+| Linear Regression | 161.33 | 88,997.93 | 0.4165 |
+| Decision Tree Regressor | 89.87 | 36,517.60 | 0.7606 |
+| Random Forest Regressor | 67.80 | 20,398.09 | 0.8663 |
+
+**Current best model:** Random Forest Regressor
+
+Random Forest achieved the best testing performance among the four implemented
+models.
+
+### Random Forest Evaluation
+
+Training and testing performance:
+
+| Metric | Training | Testing |
+| --- | ---: | ---: |
+| MAE | 25.36 | 67.80 |
+| R² Score | 0.98097 | 0.86627 |
+
+The difference between training and testing performance indicates signs of
+overfitting. However, the model maintains strong predictive performance on
+unseen testing data.
+
+### Data Leakage Investigation
+
+A data leakage investigation was conducted before proceeding with additional
+models.
+
+The following areas were checked:
+
+- Center and meal information merging.
+- One-hot encoding.
+- Separation of input features (`X`) and target (`y`).
+- Exclusion of the `id` identifier and `num_orders` target from model features.
+- 80/20 train-test split.
+- Consistent training and testing datasets across all four models.
+- Model training and prediction dataset usage.
+- Statistical preprocessing operations.
+- Loading of saved feature and target datasets.
+
+No evidence of data leakage was identified in the operations investigated.
+Further validation may be considered as the project develops.
 
 ### 6. Model evaluation — upcoming
+
+- Implement and evaluate additional regression algorithms.
+- Model 05 — Gradient Boosting Regressor.
+- Model 06 — Additional regression model(s).
+- Compare the performance of all implemented models.
+- Identify the best-performing model.
+- Perform further model evaluation and optimization.
+
+### Next steps
+
+1. Implement and evaluate Gradient Boosting Regressor.
+2. Evaluate one or more additional regression models.
+3. Compare all models using consistent evaluation metrics.
+4. Optimize the best-performing model and prepare final demand predictions.
+
+The remaining work is planned to fit within the project's three-day timeline while
+covering the key concepts and implementation steps.
