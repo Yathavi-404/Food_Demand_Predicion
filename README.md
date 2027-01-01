@@ -131,7 +131,7 @@ On macOS or Linux, activate it with `source .venv/bin/activate`.
 ### 5. Model building — in progress
 
 - Created `05_model_training.ipynb`.
-- Implemented and evaluated four regression models using an 80:20 train-test split
+- Implemented and evaluated five regression models using an 80:20 train-test split
   with `random_state=42`.
 - Compared the models using Mean Absolute Error (MAE), Mean Squared Error (MSE),
   and R² score.
@@ -139,7 +139,7 @@ On macOS or Linux, activate it with `source .venv/bin/activate`.
 
 ## Machine Learning Model Development
 
-The project currently includes the implementation and evaluation of four
+The project currently includes the implementation and evaluation of five
 regression models to predict food demand (`num_orders`).
 
 ### Completed Models
@@ -150,11 +150,48 @@ regression models to predict food demand (`num_orders`).
 | Linear Regression | 161.33 | 88,997.93 | 0.4165 |
 | Decision Tree Regressor | 89.87 | 36,517.60 | 0.7606 |
 | Random Forest Regressor | 67.80 | 20,398.09 | 0.8663 |
+| Gradient Boosting Regressor | 117.6074 | 51,749.0870 | 0.6607 |
 
 **Current best model:** Random Forest Regressor
 
-Random Forest achieved the best testing performance among the four implemented
+Random Forest achieved the best testing performance among the five implemented
 models.
+
+### Model 05 - Gradient Boosting Regressor
+
+**Model parameters**
+
+- `n_estimators = 100`
+- `learning_rate = 0.1`
+- `max_depth = 3`
+- `min_samples_split = 2`
+- `loss = 'squared_error'`
+- `random_state = 42`
+
+**Testing performance**
+
+| Metric | Score |
+| --- | ---: |
+| MAE | 117.6074 |
+| MSE | 51,749.0870 |
+| R² Score | 0.6607 |
+
+**Overfitting investigation**
+
+| Metric | Training | Testing |
+| --- | ---: | ---: |
+| MAE | 118.3710 | 117.6074 |
+| R² Score | 0.660711 | 0.660736 |
+
+The Gradient Boosting Regressor achieved an R² score of approximately 0.6607,
+explaining 66.07% of the variation in food demand on the testing dataset.
+
+Training and testing performance were almost identical, indicating no significant
+evidence of overfitting.
+
+However, its predictive performance was weaker than the Decision Tree and Random
+Forest models using the current parameters. Random Forest remains the best-performing
+model among the five models evaluated so far.
 
 ### Random Forest Evaluation
 
@@ -181,7 +218,7 @@ The following areas were checked:
 - Separation of input features (`X`) and target (`y`).
 - Exclusion of the `id` identifier and `num_orders` target from model features.
 - 80/20 train-test split.
-- Consistent training and testing datasets across all four models.
+- Consistent training and testing datasets across all five models.
 - Model training and prediction dataset usage.
 - Statistical preprocessing operations.
 - Loading of saved feature and target datasets.
@@ -192,18 +229,16 @@ Further validation may be considered as the project develops.
 ### 6. Model evaluation — upcoming
 
 - Implement and evaluate additional regression algorithms.
-- Model 05 — Gradient Boosting Regressor.
-- Model 06 — Additional regression model(s).
+- Model 06 - Additional regression model(s).
 - Compare the performance of all implemented models.
 - Identify the best-performing model.
 - Perform further model evaluation and optimization.
 
 ### Next steps
 
-1. Implement and evaluate Gradient Boosting Regressor.
-2. Evaluate one or more additional regression models.
-3. Compare all models using consistent evaluation metrics.
-4. Optimize the best-performing model and prepare final demand predictions.
+1. Evaluate one or more additional regression models.
+2. Compare all models using consistent evaluation metrics.
+3. Optimize the best-performing model and prepare final demand predictions.
 
 The remaining work is planned to fit within the project's three-day timeline while
 covering the key concepts and implementation steps.
