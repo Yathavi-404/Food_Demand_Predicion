@@ -48,13 +48,15 @@ Food_Demand_Predicion/
 |   |-- mse_comparison.png
 |   |-- r2_comparison.png
 |   |-- model_comparison.csv
-|   `-- random_forest_size_comparison.csv
+|   |-- random_forest_size_comparison.csv
+|   `-- submission.csv
 |-- src/
 |   |-- __init__.py
 |   |-- data_preprocessing.py
 |   |-- feature_engineering.py
 |   |-- train.py
-|   `-- predict.py
+|   |-- predict.py
+|   `-- create_submission.py
 |-- requirements.txt
 |-- README.md
 `-- .gitignore
@@ -160,9 +162,15 @@ The notebooks can then be opened using Jupyter Notebook or JupyterLab.
 
 ## Generate predictions
 
-The project includes a reusable prediction pipeline in `src/predict.py`. It loads the datasets, merges metadata, prepares the features, loads the smaller Random Forest experiment by default, and generates predictions for the competition test data.
+The project includes a reusable prediction pipeline in `src/predict.py` and a submission-generation module in `src/create_submission.py`. From the project root, generate predictions and write the competition submission with:
 
-Run the following code from the project root:
+```bash
+python -m src.create_submission
+```
+
+The command uses the saved smaller Random Forest model at `models/random_forest_small_experiment.pkl` and writes `results/submission.csv` with the required columns `id,num_orders`. The generated submission was validated and contains 32,573 rows and two columns.
+
+For prediction values without creating a CSV file, the lower-level function can also be called directly:
 
 ```python
 from src.predict import make_predictions
@@ -173,7 +181,7 @@ print("Number of predictions:", len(predictions))
 print("First five predictions:", predictions[:5])
 ```
 
-The function returns a NumPy array containing 32,573 predictions. It does not automatically create a submission CSV file.
+The function returns a NumPy array containing 32,573 predictions. It does not write a submission file; `src/create_submission.py` uses this function and formats the predictions with the test IDs.
 
 To use the original Random Forest model instead, specify its model path:
 
