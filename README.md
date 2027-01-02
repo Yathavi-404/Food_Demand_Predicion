@@ -162,13 +162,29 @@ The notebooks can then be opened using Jupyter Notebook or JupyterLab.
 
 ## Generate predictions
 
-The project includes a reusable prediction pipeline in `src/predict.py` and a submission-generation module in `src/create_submission.py`. From the project root, generate predictions and write the competition submission with:
+The project includes a reusable prediction pipeline in `src/predict.py` and a submission-generation module in `src/create_submission.py`.
+
+From the project root, generate competition predictions using:
 
 ```bash
 python -m src.create_submission
 ```
 
-The command uses the saved smaller Random Forest model at `models/random_forest_small_experiment.pkl` and writes `results/submission.csv` with the required columns `id,num_orders`. The generated submission was validated and contains 32,573 rows and two columns.
+The script uses the saved smaller Random Forest model at `models/random_forest_small_experiment.pkl` and generates predictions for the competition test dataset.
+
+The output is saved to `results/submission.csv` with the required columns:
+
+- `id`
+- `num_orders`
+
+The generated submission contains 32,573 rows and passed the following validation checks:
+
+- No missing values.
+- No duplicate IDs.
+- No negative predictions.
+- All predictions are finite.
+
+The CSV is ready for submission to the competition platform.
 
 For prediction values without creating a CSV file, the lower-level function can also be called directly:
 
@@ -191,11 +207,18 @@ predictions = make_predictions(
 )
 ```
 
+
 ## Current status
 
-The notebooks cover data understanding, cleaning, exploratory analysis, feature engineering, training, and evaluation. Six regression models were compared using an internal validation split. Random Forest achieved the best overall validation performance among the evaluated models. Two Random Forest configurations were subsequently compared, and both are preserved for further consideration. No final deployment model has been selected.
+Six regression models were evaluated using an internal validation split. Random Forest achieved the best overall validation performance.
 
-The competition test set is available for generating predictions. It is separate from the internal validation data used to calculate the reported model evaluation metrics.
+Two Random Forest configurations were trained and preserved: the original model and a smaller experimental model. The smaller Random Forest was selected for generating competition predictions because it provides a substantial reduction in model size while maintaining comparable validation performance.
+
+The competition prediction pipeline is implemented in `src/create_submission.py`. It uses the saved smaller Random Forest model to generate predictions for the competition test dataset.
+
+The generated `results/submission.csv` contains 32,573 predictions and passed validation checks for missing values, duplicate IDs, negative predictions, and non-finite values.
+
+The submission file is ready for upload to Kaggle. It has not yet been submitted.
 
 ## Technologies
 
