@@ -1,278 +1,194 @@
 # Food Demand Prediction
 
-A Python machine learning project to explore historical meal order data and
-forecast demand across fulfilment centres. The prediction target is
-`num_orders`, the number of orders for a meal at a fulfilment centre on a given
-date.
+A Python machine learning project that predicts meal demand, measured by `num_orders`, across fulfilment centres using historical order data and meal and centre metadata.
 
-## Why forecast food demand?
-
-Reliable demand forecasts can help businesses reduce food waste, plan
-inventory, allocate resources, and make better operational decisions.
+Demand forecasts can help food businesses plan inventory, allocate staff and other resources, and reduce over-ordering and food waste.
 
 ## Dataset
 
-This project uses the [Food Demand Forecasting competition dataset on
-Kaggle](https://www.kaggle.com/competitions/food-demand-forecasting/data).
-Download the files manually from the competition's **Data** page, then place
-the original CSV files in `data/raw/`:
+The project uses the [Food Demand Forecasting competition data](https://www.kaggle.com/competitions/food-demand-forecasting/data). The source CSV files are stored in `data/raw/`:
 
-| File | Description |
-| --- | --- |
-| `train.csv` | Historical training rows, including `num_orders` |
-| `test_QoiMO9B.csv` | Rows for which demand must be predicted |
-| `meal_info.csv` | Meal metadata |
-| `fulfilment_center_info.csv` | Fulfilment centre metadata |
-| `sample_submission_hSlSoT6.csv` | Example submission format |
+| File | Rows | Purpose |
+| --- | ---: | --- |
+| `train.csv` | 456,548 | Historical order records with the `num_orders` target. |
+| `test.csv` | 32,573 | Competition records for which demand predictions are to be generated; it does not contain `num_orders`. |
+| `sample_submission.csv` | 32,573 | Example submission layout with `id` and `num_orders` columns. |
+| `fulfilment_center_info.csv` | 77 | Fulfilment centre metadata, including city, region, centre type, and operating area. |
+| `meal_info.csv` | 51 | Meal metadata, including category and cuisine. |
 
-Keep the downloaded source files unchanged. Raw and processed data are
-excluded from Git; the `.gitkeep` files preserve the empty folders.
+The competition `test.csv` is distinct from the internal validation set used to compare models. The evaluation notebooks split the labeled training data with `train_test_split(test_size=0.2, random_state=42)`, producing 365,238 training rows and 91,310 validation rows.
 
 ## Project structure
 
 ```text
 Food_Demand_Predicion/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── notebooks/
-│   ├── 01_data_understanding.ipynb
-│   ├── 02_data_cleaning.ipynb
-│   ├── 03_exploratory_data_analysis.ipynb
-│   ├── 04_feature_engineering.ipynb
-│   ├── 05_model_training.ipynb
-│   └── 06_model_evaluation.ipynb
-│
-├── models/
-│
-├── src/
-│   ├── __init__.py
-│   ├── data_preprocessing.py
-│   ├── feature_engineering.py
-│   ├── train.py
-│   └── predict.py
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
+|-- data/
+|   |-- raw/
+|   |   |-- train.csv
+|   |   |-- test.csv
+|   |   |-- sample_submission.csv
+|   |   |-- fulfilment_center_info.csv
+|   |   `-- meal_info.csv
+|   `-- processed/
+|       |-- cleaned_train.csv
+|       |-- X_train.csv
+|       `-- y_train.csv
+|-- notebooks/
+|   |-- 01_data_understanding.ipynb
+|   |-- 02_data_cleaning.ipynb
+|   |-- 03_exploratory_data_analysis.ipynb
+|   |-- 04_feature_engineering.ipynb
+|   |-- 05_model_training.ipynb
+|   `-- 06_model_evaluation.ipynb
+|-- models/
+|   |-- random_forest_model.pkl
+|   `-- random_forest_small_experiment.pkl
+|-- results/
+|   |-- mae_comparison.png
+|   |-- mse_comparison.png
+|   |-- r2_comparison.png
+|   |-- model_comparison.csv
+|   `-- random_forest_size_comparison.csv
+|-- src/
+|   |-- __init__.py
+|   |-- data_preprocessing.py
+|   |-- feature_engineering.py
+|   |-- train.py
+|   `-- predict.py
+|-- requirements.txt
+|-- README.md
+`-- .gitignore
 ```
 
-- **Notebooks:** Used for data understanding, cleaning, exploratory data
-  analysis, feature engineering, model training, and evaluation.
-- **`src/`:** Contains reusable Python modules for data preprocessing, feature
-  engineering, model training, and prediction.
-- **`models/`:** Stores trained machine learning model artifacts.
+The `data/processed/` and `models/` contents shown above are generated project artifacts. `.gitignore` excludes raw and processed data and model files while keeping placeholder files in the data and model directories. The `results/` directory contains evaluation plots and comparison tables.
+
+## Data preparation
+
+Training records are joined with fulfilment centre metadata by `center_id` and meal metadata by `meal_id`. The saved merged training dataset, `data/processed/cleaned_train.csv`, contains 456,548 rows and 15 columns.
+
+Categorical centre, meal category, and cuisine fields are one-hot encoded for modeling. The saved feature matrix `X_train.csv` contains 456,548 rows and 31 features; `y_train.csv` contains the corresponding `num_orders` target values. The competition test features are aligned to the training feature columns in `src/feature_engineering.py`.
 
 ## Workflow
 
-1. Collect and inspect the competition data.
-2. Explore order patterns and relationships in the data.
-3. Clean the data and prepare features.
-4. Train regression models to predict `num_orders`.
-5. Evaluate model performance.
-6. Generate predictions in the sample submission format.
+The notebooks document the project in this order:
 
-## Technologies
+1. `01_data_understanding.ipynb` — inspect the source datasets and target.
+2. `02_data_cleaning.ipynb` — clean and merge training data with metadata.
+3. `03_exploratory_data_analysis.ipynb` — explore demand and feature relationships.
+4. `04_feature_engineering.ipynb` — prepare model features.
+5. `05_model_training.ipynb` — train and evaluate regression models on an internal train/validation split.
+6. `06_model_evaluation.ipynb` — compare model metrics and investigate Random Forest overfitting.
 
-Python, pandas, NumPy, Matplotlib, Seaborn, scikit-learn, and Jupyter Notebook.
+Reusable preprocessing, feature engineering, training, and prediction functions are also provided in `src/`.
 
-## Getting started
+## Model evaluation
 
-Use Python 3.10 or newer. From the project root, create and activate a virtual
-environment, then install dependencies:
+Six regressors were compared on the internal validation split using Mean Absolute Error (MAE), Mean Squared Error (MSE), and R² score. Lower MAE and MSE indicate smaller errors; higher R² indicates more variation in `num_orders` explained by the model.
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-On macOS or Linux, activate it with `source .venv/bin/activate`.
-
-## Project status
-
-### 1. Data understanding — completed
-
-- Loaded and explored the datasets.
-- Analyzed weekly food demand.
-- Explored cuisine and food category distributions.
-- Analyzed fulfilment centre demand.
-- Examined numerical correlations using a heatmap.
-
-### 2. Data cleaning — completed
-
-- Checked missing values and duplicate records.
-- Investigated invalid and unusual values.
-- Analyzed outliers using box plots.
-- Merged the three datasets using `meal_id` and `center_id`.
-- Validated the merged dataset.
-- Saved the cleaned dataset as `data/processed/cleaned_train.csv`.
-
-**Final dataset:**
-
-- Rows: 456,548
-- Columns: 15
-- Missing values: 0
-- Duplicate rows: 0
-
-### 3. Exploratory data analysis — completed
-
-- Completed exploratory data analysis in `03_exploratory_data_analysis.ipynb`.
-
-### 4. Feature engineering — completed
-
-- Completed feature engineering in `03_exploratory_data_analysis.ipynb`.
-- Saved the model input features as `X_train.csv` and the target as `y_train.csv`.
-- `X_train.csv` contains 456,548 rows and 31 features.
-- `y_train.csv` contains 456,548 target values for `num_orders`.
-
-### 5. Model building — in progress
-
-- Created `05_model_training.ipynb`.
-- Implemented and evaluated six regression models using an 80:20 train-test split
-  with `random_state=42`.
-- Compared the models using Mean Absolute Error (MAE), Mean Squared Error (MSE),
-  and R² score.
-- Investigated the workflow for possible data leakage.
-
-## Machine Learning Model Development
-
-The project includes the implementation and evaluation of six regression
-models to predict food demand (`num_orders`).
-
-### Completed Models
-
-| Model | MAE | MSE | R² Score |
-| --- | ---: | ---: | ---: |
-| Dummy Regressor (Baseline) | 226.95 | 152,533.90 | ~0.0000 |
-| Linear Regression | 161.33 | 88,997.93 | 0.4165 |
-| Decision Tree Regressor | 89.87 | 36,517.60 | 0.7606 |
-| Random Forest Regressor | 67.80 | 20,398.09 | 0.8663 |
-| Gradient Boosting Regressor | 117.6074 | 51,749.0870 | 0.6607 |
-| XGBoost Regressor | 88.6360 | 29,077.9863 | 0.8094 |
-
-**Current best model:** Random Forest Regressor
-
-Random Forest achieved the best testing performance among the six implemented
-models, with the lowest MAE and MSE and the highest R? score.
-
-### Model 05 - Gradient Boosting Regressor
-
-**Model parameters**
-
-- `n_estimators = 100`
-- `learning_rate = 0.1`
-- `max_depth = 3`
-- `min_samples_split = 2`
-- `loss = 'squared_error'`
-- `random_state = 42`
-
-**Testing performance**
-
-| Metric | Score |
-| --- | ---: |
-| MAE | 117.6074 |
-| MSE | 51,749.0870 |
-| R² Score | 0.6607 |
-
-**Overfitting investigation**
-
-| Metric | Training | Testing |
-| --- | ---: | ---: |
-| MAE | 118.3710 | 117.6074 |
-| R² Score | 0.660711 | 0.660736 |
-
-The Gradient Boosting Regressor achieved an R² score of approximately 0.6607,
-explaining 66.07% of the variation in food demand on the testing dataset.
-
-Training and testing performance were almost identical, indicating no significant
-evidence of overfitting.
-
-However, its predictive performance was weaker than the Decision Tree and Random
-Forest models using the current parameters. Random Forest remains the best-performing
-model among the six models evaluated.
-
-### Random Forest Evaluation
-
-Training and testing performance:
-
-| Metric | Training | Testing |
-| --- | ---: | ---: |
-| MAE | 25.36 | 67.80 |
-| R² Score | 0.98097 | 0.86627 |
-
-The difference between training and testing performance indicates signs of
-overfitting. However, the model maintains strong predictive performance on
-unseen testing data.
-
-On the test dataset, the Random Forest Regressor achieved an MAE of 67.80, an
-MSE of 20,398.09, and an R² score of 0.8663. Actual and predicted orders show a
-strong relationship, and most predictions are relatively close to the observed
-values. Errors become more variable at higher demand levels, with some unusually
-high-demand observations producing larger errors.
-
-Residual analysis was used to inspect prediction errors and possible
-heteroscedasticity. This included an actual-versus-predicted scatter plot,
-residual calculations, and a residual distribution histogram.
-
-The trained model is saved at `models/random_forest_model.pkl` using Joblib. It
-was loaded and tested successfully, confirming that it can generate predictions
-without retraining.
-
-### Data Leakage Investigation
-
-A data leakage investigation was conducted before proceeding with additional
-models.
-
-The following areas were checked:
-
-- Center and meal information merging.
-- One-hot encoding.
-- Separation of input features (`X`) and target (`y`).
-- Exclusion of the `id` identifier and `num_orders` target from model features.
-- 80/20 train-test split.
-- Consistent training and testing datasets across all six models.
-- Model training and prediction dataset usage.
-- Statistical preprocessing operations.
-- Loading of saved feature and target datasets.
-
-No evidence of data leakage was identified in the operations investigated.
-Further validation may be considered as the project develops.
-
-### 6. Model evaluation ? completed
-
-Six regression models were compared on the same test set using Mean Absolute
-Error (MAE), Mean Squared Error (MSE), and R? score. Lower MAE and MSE indicate
-smaller prediction errors; a higher R? indicates that the model explains more
-of the variation in `num_orders`.
-
-| Model | MAE | MSE | R? Score |
+| Model | MAE | MSE | R² score |
 | --- | ---: | ---: | ---: |
 | Dummy Regressor | 226.9455 | 152,533.9048 | -0.000003 |
 | Linear Regression | 161.3330 | 88,997.9309 | 0.416535 |
-| Decision Tree Regressor | 89.8737 | 36,517.6029 | 0.760593 |
-| Random Forest Regressor | **67.8000** | **20,398.0900** | **0.866270** |
-| Gradient Boosting Regressor | 117.6074 | 51,749.0870 | 0.660736 |
-| XGBoost Regressor | 88.6360 | 29,077.9863 | 0.809367 |
+| Decision Tree | 89.8737 | 36,517.6029 | 0.760593 |
+| Random Forest | **67.8000** | **20,398.0900** | **0.866270** |
+| Gradient Boosting | 117.6074 | 51,749.0870 | 0.660736 |
+| XGBoost | 88.6360 | 29,077.9863 | 0.809367 |
 
-The MAE, MSE, and R? comparison visualizations help inspect relative model
-performance. Random Forest is the selected final model: it achieved the lowest
-test MAE and MSE and the highest test R?, explaining approximately 86.63% of
-the variation in demand.
+Random Forest had the lowest validation MAE and MSE and the highest validation R², explaining approximately 86.63% of the variation in the target. Its training MAE was 25.36 and training R² was 0.98097, compared with validation MAE 67.80 and validation R² 0.86627. This gap indicates some overfitting, although Random Forest performed best on the internal validation split among the evaluated models.
 
-Its training MAE (25.36) and R? (0.98097) are substantially stronger than its
-testing MAE (67.80) and R? (0.86627), showing a training-to-test performance
-gap and some overfitting. Despite this gap, it had the strongest test-set
-performance among the evaluated models.
+The evaluation plots are available here:
 
-The trained Random Forest model is saved as `models/random_forest_model.pkl`.
-It was reloaded successfully and verified to generate predictions.
+- [MAE comparison](results/mae_comparison.png)
+- [MSE comparison](results/mse_comparison.png)
+- [R² comparison](results/r2_comparison.png)
 
-### Next steps
+The numeric comparison is also saved in [`results/model_comparison.csv`](results/model_comparison.csv).
 
-- Use the saved model to generate demand predictions in the required submission
-  format.
-- Consider tuning the Random Forest model to reduce the training-to-test
-  performance gap while preserving test-set accuracy.
+## Random Forest experiments
+
+Two Random Forest models were trained and compared.
+
+**Original Random Forest (`random_forest_model.pkl`)**
+- 100 trees
+- Maximum depth: 52
+- Model size: approximately 4.216 GB
+- Validation MAE: 67.80
+- Validation R²: 0.86627
+
+**Smaller Random Forest (`random_forest_small_experiment.pkl`)**
+- 50 trees
+- Maximum depth: 30
+- Minimum samples split: 5
+- Minimum samples leaf: 2
+- Model size: approximately 0.733 GB
+- Validation MAE: 67.52
+- Validation R²: 0.86331
+
+The smaller experiment reduced model storage by approximately 82.61%, with a small decrease in validation R². Both models are preserved for comparison. No final deployment model has been selected.
+
+## Setup
+
+### Requirements
+
+- Python 3.13 or a compatible Python version.
+- Git (optional, for cloning the repository).
+
+### Installation
+
+1. Clone or download this repository.
+2. Open a terminal in the project root directory.
+3. Create a virtual environment:
+
+   ```powershell
+   python -m venv .venv
+   ```
+
+4. Activate the virtual environment:
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
+5. Upgrade pip:
+   ```powershell
+   python -m pip install --upgrade pip
+   ```
+6. Install the required dependencies:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+The notebooks can then be opened using Jupyter Notebook or JupyterLab.
+
+## Generate predictions
+
+The project includes a reusable prediction pipeline in `src/predict.py`. It loads the datasets, merges metadata, prepares the features, loads the smaller Random Forest experiment by default, and generates predictions for the competition test data.
+
+Run the following code from the project root:
+
+```python
+from src.predict import make_predictions
+
+predictions = make_predictions()
+
+print("Number of predictions:", len(predictions))
+print("First five predictions:", predictions[:5])
+```
+
+The function returns a NumPy array containing 32,573 predictions. It does not automatically create a submission CSV file.
+
+To use the original Random Forest model instead, specify its model path:
+
+```python
+predictions = make_predictions(
+    model_path="models/random_forest_model.pkl"
+)
+```
+
+## Current status
+
+The notebooks cover data understanding, cleaning, exploratory analysis, feature engineering, training, and evaluation. Six regression models were compared using an internal validation split. Random Forest achieved the best overall validation performance among the evaluated models. Two Random Forest configurations were subsequently compared, and both are preserved for further consideration. No final deployment model has been selected.
+
+The competition test set is available for generating predictions. It is separate from the internal validation data used to calculate the reported model evaluation metrics.
+
+## Technologies
+
+Python, pandas, NumPy, scikit-learn, XGBoost, Joblib, Matplotlib, Seaborn, and Jupyter.

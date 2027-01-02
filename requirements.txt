@@ -1,8 +1,10 @@
+
 # Core data analysis and regression libraries
 numpy
 pandas
 scikit-learn
 xgboost
+joblib
 
 # Plotting and notebook environment
 matplotlib
