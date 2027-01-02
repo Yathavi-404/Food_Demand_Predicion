@@ -131,7 +131,7 @@ On macOS or Linux, activate it with `source .venv/bin/activate`.
 ### 5. Model building — in progress
 
 - Created `05_model_training.ipynb`.
-- Implemented and evaluated five regression models using an 80:20 train-test split
+- Implemented and evaluated six regression models using an 80:20 train-test split
   with `random_state=42`.
 - Compared the models using Mean Absolute Error (MAE), Mean Squared Error (MSE),
   and R² score.
@@ -139,8 +139,8 @@ On macOS or Linux, activate it with `source .venv/bin/activate`.
 
 ## Machine Learning Model Development
 
-The project currently includes the implementation and evaluation of five
-regression models to predict food demand (`num_orders`).
+The project includes the implementation and evaluation of six regression
+models to predict food demand (`num_orders`).
 
 ### Completed Models
 
@@ -151,11 +151,12 @@ regression models to predict food demand (`num_orders`).
 | Decision Tree Regressor | 89.87 | 36,517.60 | 0.7606 |
 | Random Forest Regressor | 67.80 | 20,398.09 | 0.8663 |
 | Gradient Boosting Regressor | 117.6074 | 51,749.0870 | 0.6607 |
+| XGBoost Regressor | 88.6360 | 29,077.9863 | 0.8094 |
 
 **Current best model:** Random Forest Regressor
 
-Random Forest achieved the best testing performance among the five implemented
-models.
+Random Forest achieved the best testing performance among the six implemented
+models, with the lowest MAE and MSE and the highest R? score.
 
 ### Model 05 - Gradient Boosting Regressor
 
@@ -191,7 +192,7 @@ evidence of overfitting.
 
 However, its predictive performance was weaker than the Decision Tree and Random
 Forest models using the current parameters. Random Forest remains the best-performing
-model among the five models evaluated so far.
+model among the six models evaluated.
 
 ### Random Forest Evaluation
 
@@ -232,7 +233,7 @@ The following areas were checked:
 - Separation of input features (`X`) and target (`y`).
 - Exclusion of the `id` identifier and `num_orders` target from model features.
 - 80/20 train-test split.
-- Consistent training and testing datasets across all five models.
+- Consistent training and testing datasets across all six models.
 - Model training and prediction dataset usage.
 - Statistical preprocessing operations.
 - Loading of saved feature and target datasets.
@@ -240,19 +241,38 @@ The following areas were checked:
 No evidence of data leakage was identified in the operations investigated.
 Further validation may be considered as the project develops.
 
-### 6. Model evaluation — upcoming
+### 6. Model evaluation ? completed
 
-- Implement and evaluate additional regression algorithms.
-- Model 06 - Additional regression model(s).
-- Compare the performance of all implemented models.
-- Identify the best-performing model.
-- Perform further model evaluation and optimization.
+Six regression models were compared on the same test set using Mean Absolute
+Error (MAE), Mean Squared Error (MSE), and R? score. Lower MAE and MSE indicate
+smaller prediction errors; a higher R? indicates that the model explains more
+of the variation in `num_orders`.
+
+| Model | MAE | MSE | R? Score |
+| --- | ---: | ---: | ---: |
+| Dummy Regressor | 226.9455 | 152,533.9048 | -0.000003 |
+| Linear Regression | 161.3330 | 88,997.9309 | 0.416535 |
+| Decision Tree Regressor | 89.8737 | 36,517.6029 | 0.760593 |
+| Random Forest Regressor | **67.8000** | **20,398.0900** | **0.866270** |
+| Gradient Boosting Regressor | 117.6074 | 51,749.0870 | 0.660736 |
+| XGBoost Regressor | 88.6360 | 29,077.9863 | 0.809367 |
+
+The MAE, MSE, and R? comparison visualizations help inspect relative model
+performance. Random Forest is the selected final model: it achieved the lowest
+test MAE and MSE and the highest test R?, explaining approximately 86.63% of
+the variation in demand.
+
+Its training MAE (25.36) and R? (0.98097) are substantially stronger than its
+testing MAE (67.80) and R? (0.86627), showing a training-to-test performance
+gap and some overfitting. Despite this gap, it had the strongest test-set
+performance among the evaluated models.
+
+The trained Random Forest model is saved as `models/random_forest_model.pkl`.
+It was reloaded successfully and verified to generate predictions.
 
 ### Next steps
 
-1. Evaluate one or more additional regression models.
-2. Compare all models using consistent evaluation metrics.
-3. Optimize the best-performing model and prepare final demand predictions.
-
-The remaining work is planned to fit within the project's three-day timeline while
-covering the key concepts and implementation steps.
+- Use the saved model to generate demand predictions in the required submission
+  format.
+- Consider tuning the Random Forest model to reduce the training-to-test
+  performance gap while preserving test-set accuracy.
