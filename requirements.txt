@@ -2,6 +2,7 @@
 numpy
 pandas
 scikit-learn
+xgboost
 
 # Plotting and notebook environment
 matplotlib
